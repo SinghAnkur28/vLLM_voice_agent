@@ -79,6 +79,17 @@ VLM_MODEL=Qwen/Qwen3-VL-8B-Instruct make stack
 ```
 The VLM and the speech worker listen on Unix sockets in `.cache/run/` (private to the user), so no extra TCP ports are opened on the shared host. NVIDIA: the same scripts work with a CUDA build of vLLM in `.venv-vllm`.
 
+### D. One NVIDIA GPU: Linux, or Windows with WSL2
+
+On Windows, install WSL2 once from an administrator PowerShell (`wsl --install -d Ubuntu-24.04`, then reboot if asked) and use the Ubuntu terminal for the rest; the normal Windows NVIDIA driver serves WSL2 too (version 580 or newer). Clone into the Linux home folder, not under `/mnt/c`.
+```bash
+sudo apt update && sudo apt install -y build-essential git curl
+git clone https://github.com/SinghAnkur28/vLLM_voice_agent.git && cd vLLM_voice_agent
+bash scripts/setup_nvidia.sh     # ~12 GB of downloads: app env, speech models, vLLM 0.35 + PyTorch (CUDA), Qwen3-VL-2B
+bash scripts/start_nvidia.sh     # vLLM + Kokoro on the GPU + the app; prints http://localhost:8000/?token=...
+```
+Open the printed URL in Chrome (on Windows, Chrome on Windows reaches the WSL2 app through `localhost`). A 12 GB card runs the 2B model; the 8B model needs about 24 GB (`VLM_MODEL=Qwen/Qwen3-VL-8B-Instruct` for both scripts). This path was written for the submission's demo and has not been benchmarked; the numbers in the report are from the MI300X.
+
 ## Using the page
 
 Press **Start**, allow camera and microphone, hold something up and ask about it. The page shows the transcript and the reply as captions, the keyframes the server kept (outlined: the ones sent with the last question), the time from the end of your speech to the first reply audio, the per-stage server timings, and live VAD and connection stats. Talk over a reply to interrupt it. Under **Developer tools**, **Record** saves a replayable clip (`data/clips/<id>/`) and **Simulate drop** tests reconnects. Use headphones or rely on the browser's echo cancellation.
