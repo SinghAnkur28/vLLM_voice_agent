@@ -1,0 +1,8 @@
+.cache/
+.venv/
+.venv-*/
+.git/
+data/
+results/
+**/__pycache__/
+.env

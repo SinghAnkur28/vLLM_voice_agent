@@ -1,0 +1,48 @@
+[project]
+name = "voice-agent"
+version = "0.1.0"
+description = "Real-time multimodal voice agent: webcam + mic in, streamed speech out (Topcoder challenge)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic-settings>=2.4",
+    "numpy>=1.26",
+    "onnxruntime>=1.20",
+    "websockets>=13",
+    "pillow>=11",
+    "onnx-asr>=0.13",
+    "huggingface-hub>=0.30",
+    "misaki>=0.9.4",
+    "num2words>=0.5",
+    "spacy>=3.8",
+    "addict>=2.4.0",
+    "en-core-web-sm",
+]
+
+[dependency-groups]
+bench = [
+    "matplotlib>=3.9",
+    "pyarrow>=17",
+    "soundfile>=0.12",
+]
+dev = [
+    "pytest>=8",
+    "httpx2",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "bench"]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"

@@ -1,0 +1,31 @@
+# secrets
+.env
+
+# environments and caches
+.venv/
+.venv-*/
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# models and big data
+models/
+data/clips/
+data/visual_eval/
+data/visual_tune/
+*.onnx
+*.safetensors
+*.gguf
+*.bin
+
+# outputs that are regenerated (keep results/summary* in git)
+results/raw/
+*.log
+
+# editor / OS
+.DS_Store
+.idea/
+data/turn_eval/

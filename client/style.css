@@ -1,0 +1,55 @@
+:root {
+  --bg: #fafaf9; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4;
+  --accent: #2563eb; --ok: #16a34a; --warn: #d97706; --bad: #dc2626;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body { margin: 0 auto; max-width: 1100px; padding: 16px 24px; background: var(--bg); color: var(--fg); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-size: 20px; margin: 8px 0; }
+h1 .sub { font-weight: 400; color: var(--muted); font-size: 15px; margin-left: 8px; }
+.pill { padding: 3px 10px; border-radius: 999px; font-size: 13px; color: #fff; }
+.pill.off { background: var(--muted); }
+.pill.on { background: var(--ok); }
+.pill.wait { background: var(--warn); }
+.pill.err { background: var(--bad); }
+.controls, #token-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 12px 0 4px; }
+button { font: inherit; padding: 6px 16px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .45; cursor: default; }
+select, input { font: inherit; }
+.hint { color: var(--muted); font-size: 13px; margin: 4px 0 12px; }
+main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+video { width: 100%; aspect-ratio: 4 / 3; background: #000; border-radius: 8px; transform: scaleX(-1); object-fit: cover; }
+.meter-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.meter-row .label { color: var(--muted); font-size: 13px; width: 28px; }
+.meter { position: relative; flex: 1; height: 14px; background: var(--line); border-radius: 7px; overflow: hidden; }
+#meter-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ok); transition: width 50ms linear; }
+#meter-peak { position: absolute; top: 0; bottom: 0; width: 2px; left: 0; background: var(--fg); }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+#meter-db { width: 64px; font-size: 13px; }
+table.stats { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.stats th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 12px 0 4px; }
+table.stats td { padding: 5px 0; border-bottom: 1px solid var(--line); }
+#log { margin-top: 20px; font-size: 12px; color: var(--muted); max-height: 160px; overflow: auto; white-space: pre-wrap; }
+.controls.small { font-size: 14px; margin-top: 6px; }
+.controls .sep { width: 1px; height: 24px; background: var(--line); }
+.hint.inline { margin: 0; }
+.pill.small { font-size: 12px; padding: 2px 8px; width: 64px; text-align: center; }
+.pill.speech { background: var(--accent); }
+#vad-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); transition: width 80ms linear; }
+#vad-thr { position: absolute; top: 0; bottom: 0; width: 2px; left: 50%; background: var(--fg); opacity: .5; }
+button.rec-on { background: var(--bad); border-color: var(--bad); color: #fff; }
+.kf-head { display: flex; align-items: baseline; gap: 10px; margin-top: 14px; }
+.kf-head .label { font-size: 13px; color: var(--muted); }
+.keyframes { display: flex; gap: 6px; margin-top: 6px; min-height: 86px; overflow-x: auto; }
+.keyframes figure { margin: 0; flex: 0 0 auto; text-align: center; font-size: 11px; color: var(--muted); }
+.keyframes img { width: 96px; height: 72px; object-fit: cover; border-radius: 4px; border: 3px solid transparent; transform: scaleX(-1); display: block; }
+.keyframes figure.sel img { border-color: var(--accent); }
+.side { display: flex; flex-direction: column; gap: 12px; }
+.convo { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; max-height: 260px; overflow-y: auto; background: #fff; font-size: 15px; }
+.convo p { margin: 6px 0; }
+.convo .you { color: var(--muted); }
+.convo .agent { color: var(--fg); }
+.convo .agent.cut::after { content: " (interrupted)"; color: var(--warn); font-size: 12px; }
+.convo .meta { color: var(--muted); font-size: 12px; margin-top: -4px; }

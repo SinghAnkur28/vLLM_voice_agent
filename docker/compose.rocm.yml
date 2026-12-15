@@ -1,0 +1,22 @@
+# AMD GPUs (ROCm): docker compose -f docker-compose.yml -f docker/compose.rocm.yml --profile gpu up --build
+# Uses AMD's vLLM image. On drivers older than the image's ROCm, vLLM may need
+# --disable-extensible-kv-cache (see docs/REPORT.md). Untested in Docker.
+x-rocm: &rocm
+  image: rocm/vllm:${ROCM_VLLM_TAG:-latest}
+  devices: ["/dev/kfd", "/dev/dri"]
+  group_add: ["video"]
+  security_opt: ["seccomp=unconfined"]
+  deploy: !reset {}
+
+services:
+  vllm:
+    <<: *rocm
+    entrypoint: ["vllm", "serve"]
+    command:
+      - ${VLM_MODEL:-Qwen/Qwen3-VL-2B-Instruct}
+      - --max-model-len=16384
+      - '--limit-mm-per-prompt={"image": 8}'
+      - --gpu-memory-utilization=0.6
+      - --disable-extensible-kv-cache
+  speech-worker:
+    <<: *rocm

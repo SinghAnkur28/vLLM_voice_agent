@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-13",
+  "what": "Phase 0 echo test from the user's laptop (Chrome 159, Windows) through VS Code port forwarding to the server's 127.0.0.1:8000",
+  "source": "Stats panel of the Phase 0 page, read from a screenshot about 78 s into the session; server session summary from the server log",
+  "client": {
+    "ws_ping_rtt_ms": {"median": 12.4, "last": 33.5, "n": 50, "note": "JSON ping/pong once per second, window = last 50 s"},
+    "audio_loopback_ms_median": 5.5,
+    "audio_loopback_note": "mic chunk sent -> echoed chunk received; window = last 50 chunks (1.6 s), so it is a short-window figure",
+    "audio_chunks_sent": 2433,
+    "audio_chunks_echoed": 2361,
+    "playback_buffer_ms": 168.0,
+    "playback_drains": 6,
+    "jitter_buffer_setting_ms": 40,
+    "audio_context": {"sample_rate_hz": 48000, "output_latency_ms": 42.0, "base_latency_ms": 10.0},
+    "video": {"fps_setting": 2, "frames_sent": 113, "frames_received_by_server": 111, "skipped_backpressure": 0},
+    "upload_kbit_s": 588
+  },
+  "server_session_summary": {
+    "uptime_s": 120.0,
+    "audio_frames": 2749,
+    "audio_seq_gaps": 0,
+    "video_frames": 133,
+    "bad_frames": 0,
+    "echo": true,
+    "note": "Audio stopped at about 88 s (2749 chunks / 31.25 per s) with no close frame; the server closed at 120 s when its 20 s WebSocket keep-alive ping went unanswered."
+  },
+  "observations": [
+    "Playback buffer grew from the 40 ms target to 168 ms: after each underrun (6 drains) the buffer refills and the extra delay is never removed. Needs drift control (drop audio when the buffer is well over target).",
+    "Client echoed-back count was about 44 below the server's received count. Echoes and stats share one FIFO sender queue, so this should not happen while echo is on the whole time; unexplained so far.",
+    "A dead client is detected only by the 20 s ping + 20 s timeout. Phase 1 should detect a stall from the audio stream itself (no audio for ~2 s)."
+  ]
+}

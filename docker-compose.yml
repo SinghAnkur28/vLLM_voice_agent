@@ -1,0 +1,73 @@
+# Real-time multimodal voice agent.
+#
+#   docker compose up --build                 app only: VAD/ASR/TTS on CPU; the VLM is whatever
+#                                             VLM_BASE_URL / VLM_MODEL / VLM_API_KEY in .env point to
+#                                             (e.g. Gemini's OpenAI-compatible endpoint)
+#   docker compose --profile gpu up --build   + vLLM (Qwen3-VL-2B) and Kokoro TTS on an NVIDIA GPU
+#                                             (needs nvidia-container-toolkit)
+#   AMD GPU: add  -f docker/compose.rocm.yml
+#
+# Then open http://localhost:8000/?token=<APP_TOKEN from .env> in Chrome.
+# Not built or run on the development server (no Docker access there); see README.
+
+services:
+  app:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    env_file: [.env]
+    environment:
+      APP_HOST: 0.0.0.0
+      VLM_BASE_URL: ${VLM_BASE_URL:-http://vllm:8000/v1}
+      VLM_MODEL: ${VLM_MODEL:-Qwen/Qwen3-VL-2B-Instruct}
+      TTS_PROVIDER: ${TTS_PROVIDER:-auto}   # auto: GPU worker if its socket exists, else CPU
+      TTS_SOCKET: /run/va/tts.sock
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - sockets:/run/va
+      - ./data:/app/data
+      - ./results:/app/results
+    depends_on:
+      speech-worker: { condition: service_healthy, required: false }
+      vllm: { condition: service_healthy, required: false }
+
+  vllm:
+    profiles: [gpu]
+    image: vllm/vllm-openai:${VLLM_IMAGE_TAG:-latest}
+    command:
+      - --model=${VLM_MODEL:-Qwen/Qwen3-VL-2B-Instruct}
+      - --max-model-len=16384
+      - '--limit-mm-per-prompt={"image": 8}'
+      - --gpu-memory-utilization=0.6
+      - --enable-prefix-caching
+    environment: { HF_TOKEN: "${HF_TOKEN:-}" }
+    volumes: [hf:/root/.cache/huggingface]
+    ipc: host
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/v1/models"]
+      interval: 10s
+      start_period: 300s
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+
+  speech-worker:   # Kokoro TTS on the GPU; the vLLM image already has torch + transformers
+    profiles: [gpu]
+    image: vllm/vllm-openai:${VLLM_IMAGE_TAG:-latest}
+    entrypoint: ["python3", "/app/scripts/speech_worker.py", "--socket", "/run/va/tts.sock"]
+    volumes:
+      - ./scripts:/app/scripts:ro
+      - ./vendor:/app/vendor:ro
+      - sockets:/run/va
+      - hf:/root/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "test", "-S", "/run/va/tts.sock"]
+      interval: 5s
+      start_period: 180s
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+
+volumes:
+  sockets: {}
+  hf: {}

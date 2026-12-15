@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Voice agent <span class="sub">talk to it about what your camera sees</span></h1>
+    <span id="conn" class="pill off">disconnected</span>
+  </header>
+
+  <section id="token-row" hidden>
+    <label>Access token <input id="token" type="password" autocomplete="off" size="32"></label>
+    <button id="save-token">Save</button>
+    <span class="hint">Printed by the server at startup (<code>python -m server</code>).</span>
+  </section>
+
+  <section class="controls">
+    <button id="start" class="primary">Start</button>
+    <button id="stop" disabled>Stop</button>
+    <span class="sep"></span>
+    <input id="clip-id" placeholder="clip name (optional)" size="18" autocomplete="off">
+    <button id="record" disabled>● Record</button>
+    <span id="rec-status" class="hint inline"></span>
+  </section>
+  <section class="controls small">
+    <label>End-of-speech wait
+      <select id="hangover">
+        <option value="100">100 ms</option>
+        <option value="150">150 ms</option>
+        <option value="200" selected>200 ms</option>
+        <option value="300">300 ms</option>
+        <option value="500">500 ms</option>
+      </select>
+    </label>
+    <label>Video
+      <select id="fps">
+        <option value="0">off</option>
+        <option value="1">1 fps</option>
+        <option value="2" selected>2 fps</option>
+        <option value="5">5 fps</option>
+      </select>
+    </label>
+    <label><input id="echo" type="checkbox"> Echo my audio back (headphones!)</label>
+    <label>Echo buffer
+      <select id="prebuffer">
+        <option value="0">0 ms</option>
+        <option value="40" selected>40 ms</option>
+        <option value="80">80 ms</option>
+      </select>
+    </label>
+    <button id="drop" disabled title="Close the socket abruptly to test reconnect and audio resend">Simulate drop</button>
+  </section>
+
+  <main>
+    <div class="media">
+      <video id="preview" autoplay muted playsinline></video>
+      <div class="meter-row">
+        <span class="label">Mic</span>
+        <div class="meter"><div id="meter-fill"></div><div id="meter-peak"></div></div>
+        <span id="meter-db" class="num">–∞ dB</span>
+      </div>
+      <div class="meter-row">
+        <span class="label">VAD</span>
+        <div class="meter"><div id="vad-fill"></div><div id="vad-thr"></div></div>
+        <span id="vad-state" class="pill off small">silent</span>
+      </div>
+      <div class="kf-head">
+        <span class="label">Keyframes kept by the server</span>
+        <span class="hint inline">outlined: what would go to the model when you stop talking</span>
+      </div>
+      <div id="keyframes" class="keyframes"></div>
+    </div>
+
+    <div class="side">
+    <div id="convo" class="convo"><p class="hint">Press Start, then ask something about what you show the camera.</p></div>
+    <table class="stats">
+      <tbody>
+        <tr><th colspan="2">Last reply</th></tr>
+        <tr><td>End of your speech → first audio (measured in the browser)</td><td id="s-ttfab" class="num">–</td></tr>
+        <tr><td>Server: ASR / VLM first token / first clause / TTS (ms)</td><td id="s-stages" class="num">–</td></tr>
+        <tr><td>Images sent / image tokens</td><td id="s-sel" class="num">–</td></tr>
+        <tr><td>Interruptions: barge-ins / last stop time</td><td id="s-barge" class="num">–</td></tr>
+        <tr><th colspan="2">Voice activity (server, Silero VAD)</th></tr>
+        <tr><td>Speech segments</td><td id="s-segs" class="num">–</td></tr>
+        <tr><td>Last segment: length / end detected after</td><td id="s-lastseg" class="num">–</td></tr>
+        <tr><td>Server VAD processing delay (last)</td><td id="s-vadlag" class="num">–</td></tr>
+        <tr><th colspan="2">Network</th></tr>
+        <tr><td>WebSocket ping RTT (last / median)</td><td id="s-rtt" class="num">–</td></tr>
+        <tr><td>Reconnects / last reconnect time</td><td id="s-reconn" class="num">–</td></tr>
+        <tr><td>Audio chunks resent after reconnect</td><td id="s-resent" class="num">–</td></tr>
+        <tr><th colspan="2">Audio</th></tr>
+        <tr><td>Chunks captured / received by server</td><td id="s-audio" class="num">–</td></tr>
+        <tr><td>Server: gaps / zero-filled / duplicates</td><td id="s-gaps" class="num">–</td></tr>
+        <tr><td>Echo: sent by server / played / loopback</td><td id="s-echo" class="num">–</td></tr>
+        <tr><td>Echo buffer / drains / trimmed</td><td id="s-play" class="num">–</td></tr>
+        <tr><th colspan="2">Visual buffer (server)</th></tr>
+        <tr><td>Frames received / keyframes kept</td><td id="s-kf" class="num">–</td></tr>
+        <tr><th colspan="2">Video</th></tr>
+        <tr><td>Frames sent / received by server / skipped (backpressure)</td><td id="s-video" class="num">–</td></tr>
+        <tr><td>Upload rate (audio + video)</td><td id="s-rate" class="num">–</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </main>
+
+  <pre id="log"></pre>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

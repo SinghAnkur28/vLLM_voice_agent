@@ -1,0 +1,300 @@
+{
+ "run": {
+  "git": "69154a38ad6f-dirty",
+  "host": "iisc",
+  "python": "3.12.3",
+  "url": "ws://127.0.0.1:8000/ws",
+  "seed": 1,
+  "when": "2026-12-13T17:05:04+0530"
+ },
+ "scenarios": [
+  {
+   "scenario": "baseline",
+   "session": "2fe19a0d53af",
+   "audio_s": 60.0,
+   "wall_s": 61.0,
+   "faults": [],
+   "reconnects": 0,
+   "reconnect_ms": [],
+   "reconnect_ms_p50": null,
+   "reconnect_ms_max": 0,
+   "all_resumed": true,
+   "chunks_resent": 0,
+   "server_stall_detect_s": [],
+   "server": {
+    "audio_frames": 1875,
+    "audio_seq_gaps": 0,
+    "filled_chunks": 0,
+    "dup_chunks": 0,
+    "bad_frames": 0,
+    "attaches": 1,
+    "stalls": 0,
+    "video_frames": 0
+   },
+   "recording": {
+    "same_length": true,
+    "samples_mismatched": 0,
+    "zero_filled_samples": 0,
+    "frames": 0
+   },
+   "vad_segments": 10,
+   "vad_lag_ms_p50": 0.54,
+   "vad_lag_ms_max": 0.76,
+   "vad_identical_to_baseline": true
+  },
+  {
+   "scenario": "tcp_drops",
+   "session": "0b223d13f7d6",
+   "audio_s": 60.0,
+   "wall_s": 61.0,
+   "faults": [
+    {
+     "kind": "drop",
+     "at_chunk": 218,
+     "at_s": 6.98,
+     "arg": null
+    },
+    {
+     "kind": "drop",
+     "at_chunk": 343,
+     "at_s": 10.98,
+     "arg": null
+    },
+    {
+     "kind": "drop",
+     "at_chunk": 468,
+     "at_s": 14.98,
+     "arg": null
+    },
+    {
+     "kind": "drop",
+     "at_chunk": 593,
+     "at_s": 18.98,
+     "arg": null
+    },
+    {
+     "kind": "drop",
+     "at_chunk": 718,
+     "at_s": 22.98,
+     "arg": null
+    },
+    {
+     "kind": "drop",
+     "at_chunk": 843,
+     "at_s": 26.98,
+     "arg": null
+    },
+    {
+     "kind": "drop",
+     "at_chunk": 968,
+     "at_s": 30.98,
+     "arg": null
+    },
+    {
+     "kind": "drop",
+     "at_chunk": 1093,
+     "at_s": 34.98,
+     "arg": null
+    },
+    {
+     "kind": "drop",
+     "at_chunk": 1218,
+     "at_s": 38.98,
+     "arg": null
+    },
+    {
+     "kind": "drop",
+     "at_chunk": 1468,
+     "at_s": 46.98,
+     "arg": null
+    }
+   ],
+   "reconnects": 10,
+   "reconnect_ms": [
+    3,
+    3,
+    2,
+    4,
+    2,
+    3,
+    5,
+    3,
+    3,
+    2
+   ],
+   "reconnect_ms_p50": 2.74,
+   "reconnect_ms_max": 5,
+   "all_resumed": true,
+   "chunks_resent": 0,
+   "server_stall_detect_s": [],
+   "server": {
+    "audio_frames": 1875,
+    "audio_seq_gaps": 0,
+    "filled_chunks": 0,
+    "dup_chunks": 0,
+    "bad_frames": 0,
+    "attaches": 11,
+    "stalls": 0,
+    "video_frames": 0
+   },
+   "recording": {
+    "same_length": true,
+    "samples_mismatched": 0,
+    "zero_filled_samples": 0,
+    "frames": 0
+   },
+   "vad_segments": 10,
+   "vad_lag_ms_p50": 0.38,
+   "vad_lag_ms_max": 0.61,
+   "vad_identical_to_baseline": true
+  },
+  {
+   "scenario": "blackhole",
+   "session": "eb0a370f6804",
+   "audio_s": 45.0,
+   "wall_s": 46.0,
+   "faults": [
+    {
+     "kind": "blackhole",
+     "at_chunk": 312,
+     "at_s": 9.98,
+     "arg": 2.0
+    },
+    {
+     "kind": "blackhole",
+     "at_chunk": 781,
+     "at_s": 24.99,
+     "arg": 6.0
+    }
+   ],
+   "reconnects": 1,
+   "reconnect_ms": [
+    2979
+   ],
+   "reconnect_ms_p50": 2979.21,
+   "reconnect_ms_max": 2979,
+   "all_resumed": true,
+   "chunks_resent": 188,
+   "server_stall_detect_s": [
+    {
+     "blackhole_s": 2.0,
+     "server_detected_after_s": null
+    },
+    {
+     "blackhole_s": 6.0,
+     "server_detected_after_s": 5.01
+    }
+   ],
+   "server": {
+    "audio_frames": 1406,
+    "audio_seq_gaps": 0,
+    "filled_chunks": 0,
+    "dup_chunks": 0,
+    "bad_frames": 0,
+    "attaches": 2,
+    "stalls": 1,
+    "video_frames": 0
+   },
+   "recording": {
+    "same_length": true,
+    "samples_mismatched": 0,
+    "zero_filled_samples": 0,
+    "frames": 0
+   },
+   "vad_segments": 9,
+   "vad_lag_ms_p50": 0.55,
+   "vad_lag_ms_max": 0.81,
+   "vad_identical_to_baseline": true
+  },
+  {
+   "scenario": "long_outage",
+   "session": "c200a775d335",
+   "audio_s": 30.0,
+   "wall_s": 31.0,
+   "faults": [
+    {
+     "kind": "blackhole",
+     "at_chunk": 187,
+     "at_s": 5.98,
+     "arg": 12.0
+    }
+   ],
+   "reconnects": 1,
+   "reconnect_ms": [
+    9012
+   ],
+   "reconnect_ms_p50": 9011.86,
+   "reconnect_ms_max": 9012,
+   "all_resumed": true,
+   "chunks_resent": 320,
+   "server_stall_detect_s": [
+    {
+     "blackhole_s": 12.0,
+     "server_detected_after_s": 5.24
+    }
+   ],
+   "server": {
+    "audio_frames": 882,
+    "audio_seq_gaps": 55,
+    "filled_chunks": 55,
+    "dup_chunks": 0,
+    "bad_frames": 0,
+    "attaches": 2,
+    "stalls": 1,
+    "video_frames": 0
+   },
+   "recording": {
+    "same_length": true,
+    "samples_mismatched": 27755,
+    "zero_filled_samples": 28160,
+    "frames": 0
+   },
+   "vad_segments": 6,
+   "vad_lag_ms_p50": 17.78,
+   "vad_lag_ms_max": 54.2,
+   "vad_identical_to_baseline": null
+  },
+  {
+   "scenario": "video_flood",
+   "session": "d8dab976c5b4",
+   "audio_s": 20.0,
+   "wall_s": 21.0,
+   "faults": [],
+   "reconnects": 0,
+   "reconnect_ms": [],
+   "reconnect_ms_p50": null,
+   "reconnect_ms_max": 0,
+   "all_resumed": true,
+   "chunks_resent": 0,
+   "server_stall_detect_s": [],
+   "server": {
+    "audio_frames": 625,
+    "audio_seq_gaps": 0,
+    "filled_chunks": 0,
+    "dup_chunks": 0,
+    "bad_frames": 0,
+    "attaches": 1,
+    "stalls": 0,
+    "video_frames": 291
+   },
+   "recording": {
+    "same_length": true,
+    "samples_mismatched": 0,
+    "zero_filled_samples": 0,
+    "frames": 291
+   },
+   "vad_segments": 5,
+   "vad_lag_ms_p50": 0.5,
+   "vad_lag_ms_max": 0.88,
+   "echo_rtt_ms": {
+    "no_flood_p50": 1.0,
+    "no_flood_p99": 1.72,
+    "flood_p50": 0.87,
+    "flood_p99": 1.84,
+    "flood_frames_sent": 291,
+    "flood_mbit_s": 34.9
+   },
+   "vad_identical_to_baseline": true
+  }
+ ]
+}
