@@ -1,5 +1,7 @@
 # Real-time multimodal voice agent (sub-500 ms video-to-speech)
 
+**Demo video:** [Google Drive](https://drive.google.com/file/d/128e4quvAsQUl_FiAVnO-txmDCfBxV0qR/view?usp=sharing) · **Report:** [`docs/REPORT.md`](docs/REPORT.md) (PDF: [`docs/REPORT.pdf`](docs/REPORT.pdf))
+
 A browser streams webcam video and microphone audio to a Python server over a WebSocket. The server detects speech, transcribes it, picks the few video frames that matter, asks a vision-language model about them, and streams synthesised speech back clause by clause. Talking over the agent stops it.
 
 Everything runs on our own pipeline (VAD → ASR → frame selection → VLM → clause chunker → TTS), one asyncio process plus model servers, so every stage can be measured and overlapped. Design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Measurements and decisions: [`docs/REPORT.md`](docs/REPORT.md).
@@ -143,4 +145,4 @@ No GPL code is installed or called: `kokoro-onnx`, `phonemizer` and espeak-ng we
 
 ## Report and demo video
 
-[`docs/REPORT.md`](docs/REPORT.md). Demo video: DEMO_LINK
+[`docs/REPORT.md`](docs/REPORT.md). Demo video: [Google Drive](https://drive.google.com/file/d/128e4quvAsQUl_FiAVnO-txmDCfBxV0qR/view?usp=sharing)

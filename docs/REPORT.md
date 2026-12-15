@@ -1,6 +1,8 @@
-# Report (working draft)
+# Real-Time Multimodal Voice Agent (Sub-500 ms Video-to-Speech Streaming): Report
 
-Write these up as the work happens, not at the end. Keep numbers linked to the `results/` files that produced them.
+**Code:** https://github.com/SinghAnkur28/vLLM_voice_agent · **Demo video:** https://drive.google.com/file/d/128e4quvAsQUl_FiAVnO-txmDCfBxV0qR/view?usp=sharing
+
+Every number in this report links to the script in `bench/` and the JSON file in `results/` that produced it. The demo video was recorded with the hosted VLM (Gemini 3.5 Flash-Lite) because the shared GPU cluster was fully booked on recording day; the latency figures below are from the GPU runs.
 
 ## Summary
 
