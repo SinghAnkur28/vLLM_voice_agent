@@ -10,8 +10,11 @@ cd "$(dirname "$0")/.."
 total_mib=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1)
 # vLLM reserves a fraction of the card at start; keep ~3.5 GB for the speech worker and the desktop
 export VLM_GPU_UTIL="${VLM_GPU_UTIL:-$(awk -v t="$total_mib" 'BEGIN { u = (t / 1024 - 3.5) / (t / 1024); if (u > 0.85) u = 0.85; printf "%.2f", u }')}"
+# GPUs before compute capability 8.0 (RTX 20-series, T4, V100) have no bfloat16: run the model in float16
+cc=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1)
+if [ "${cc%%.*}" -lt 8 ]; then export VLM_DTYPE="${VLM_DTYPE:-half}"; fi
 # shorter context on small cards: the KV cache must hold one full-length request
 if [ "$total_mib" -lt 14000 ]; then export VLM_MAX_LEN="${VLM_MAX_LEN:-8192}"; fi
-echo "[nvidia] $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1), ${total_mib} MiB; vLLM gets ${VLM_GPU_UTIL} of it"
+echo "[nvidia] $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1), ${total_mib} MiB; compute ${cc}; vLLM gets ${VLM_GPU_UTIL} of it, dtype ${VLM_DTYPE:-auto}"
 echo "[nvidia] first start: vLLM loads and compiles for 1-3 min, then the app prints its URL"
 exec bash scripts/run_stack.sh

@@ -24,6 +24,7 @@ exec .venv-vllm/bin/vllm serve "$MODEL" \
   --uds "$SOCK" \
   --served-model-name "$MODEL" \
   --max-model-len "${VLM_MAX_LEN:-16384}" \
+  --dtype "${VLM_DTYPE:-auto}" \
   --limit-mm-per-prompt '{"image": 8}' \
   --gpu-memory-utilization "${VLM_GPU_UTIL:-0.5}" \
   --disable-extensible-kv-cache \
