@@ -139,6 +139,27 @@ def test_noise_only_transcript_gets_no_reply(tmp_path):
     assert m["error"] == "empty_transcript" and m["audio_s"] == 0
 
 
+def test_filler_transcript_gets_no_reply(tmp_path):
+    settings = make_settings(tmp_path)
+    app = create_app(settings)
+    with TestClient(app) as client:
+        client.app.state.sessions.models["asr"].text = "Mm-hmm."  # a murmur, not a question
+        with client.websocket_connect(URL) as ws:
+            recv_json(ws, "hello")
+            stream(ws, with_silence(speech_pcm(), 0.5, 0.8))
+            m = recv_json(ws, "turn_metrics")
+    assert m["error"] == "filler" and m["audio_s"] == 0
+
+
+def test_is_filler():
+    from server.core.orchestrator import is_filler
+
+    for text in ["Yeah.", "Mm-hmm.", "Um", "uh, okay", "attempts.", ""]:
+        assert is_filler(text), text
+    for text in ["Hello?", "What do you see?", "What colour was the water bottle?", "Describe it"]:
+        assert not is_filler(text), text
+
+
 def test_history_carries_across_turns(tmp_path):
     app = create_app(make_settings(tmp_path))
     with TestClient(app) as client:

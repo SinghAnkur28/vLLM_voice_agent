@@ -33,7 +33,9 @@ SYSTEM_PROMPT = (
     "the last one is what the camera shows now. "
     "Your reply is spoken aloud, so answer in one or two short sentences of plain speech: no lists, no markdown, no emoji. "
     "Start with a short clause of a few words, then give the detail. "
-    "If you cannot see something clearly, say so briefly."
+    "If you cannot see something clearly, say so briefly. "
+    "Answer the user's latest question itself and do not repeat an earlier reply. "
+    "The earlier turns of this conversation are above: use them for questions about things shown before."
 )
 
 

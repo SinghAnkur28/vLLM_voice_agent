@@ -26,6 +26,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -56,13 +57,53 @@ if TYPE_CHECKING:
 
 log = logging.getLogger("core.orchestrator")
 
+# Backchannels and hesitations: ASR turns rustling, breathing or a murmur into these. They are not
+# questions, so they get no reply (and do not fill the history).
+FILLERS = frozenset(
+    [
+        "yeah",
+        "yes",
+        "yep",
+        "yup",
+        "no",
+        "nope",
+        "mm",
+        "mmm",
+        "mhm",
+        "mm-hmm",
+        "hmm",
+        "hm",
+        "um",
+        "umm",
+        "uh",
+        "uhh",
+        "uh-huh",
+        "ah",
+        "oh",
+        "huh",
+        "okay",
+        "ok",
+        "so",
+        "right",
+        "well",
+    ]
+)
+
+
+def is_filler(text: str) -> bool:
+    """True for a transcript that is only fillers, or a single word that is not a question."""
+    words = re.findall(r"[a-z][a-z'-]*", text.lower())
+    if not words or all(w in FILLERS for w in words):
+        return True
+    return len(words) == 1 and not text.rstrip().endswith("?")
+
 
 @dataclass
 class TurnParams:
     speculative: bool = True
     play_before_commit: bool = False
     barge_in: bool = True
-    history_turns: int = 6  # user+assistant pairs kept
+    history_turns: int = 10  # user+assistant pairs kept
     out_frame_ms: int = 40
     first_max_words: int = 6
     pad_ms: int = 30  # audio kept after the detected end of speech for ASR
@@ -173,6 +214,7 @@ class Orchestrator:
             "barge_ins": 0,
             "echo_rejects": 0,
             "empty_transcripts": 0,
+            "filler_transcripts": 0,
             "failures": 0,
         }
         self.last_turn_metrics: dict | None = None
@@ -369,6 +411,11 @@ class Orchestrator:
                 self.stats["empty_transcripts"] += 1
                 t.state = "done"
                 t.error = "empty_transcript"
+                return
+            if is_filler(t.transcript):
+                self.stats["filler_transcripts"] += 1
+                t.state = "done"
+                t.error = "filler"
                 return
             self._send_json(
                 {
