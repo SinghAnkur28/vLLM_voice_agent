@@ -81,7 +81,7 @@ The VLM and the speech worker listen on Unix sockets in `.cache/run/` (private t
 
 ## Using the page
 
-Press **Start**, allow camera and microphone, hold something up and ask about it. The page shows the transcript and the reply as captions, the keyframes the server kept (outlined: the ones sent with the last question), the time from the end of your speech to the first reply audio, the per-stage server timings, and live VAD and connection stats. Talk over a reply to interrupt it. **Record** saves a replayable clip (`data/clips/<id>/`), **Simulate drop** tests reconnects. Use headphones or rely on the browser's echo cancellation.
+Press **Start**, allow camera and microphone, hold something up and ask about it. The page shows the transcript and the reply as captions, the keyframes the server kept (outlined: the ones sent with the last question), the time from the end of your speech to the first reply audio, the per-stage server timings, and live VAD and connection stats. Talk over a reply to interrupt it. Under **Developer tools**, **Record** saves a replayable clip (`data/clips/<id>/`) and **Simulate drop** tests reconnects. Use headphones or rely on the browser's echo cancellation.
 
 ## Reproducing the benchmarks
 
